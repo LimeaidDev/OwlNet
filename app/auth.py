@@ -1,8 +1,10 @@
-from config import *
 from flask import Flask, render_template, request, Blueprint
+from config import *
+from utils.users import users
 
 auth_bp = Blueprint('auth')
 
+users = users()
 # -- Authentication Pages --
 
 @auth_bp.route('/login')
@@ -16,4 +18,5 @@ def signup():
 # -- Authentication API --
 @auth_bp.route('/api/login')
 def loginapi():
-
+    # TODO: At work, someone make this for me lol
+    return "bleh"

@@ -1,6 +1,6 @@
 from flask import Flask
 from pathlib import Path
-from utils.db import db
+from utils.users import db
 from app.servesitepathlocal import servesitepathlocal_bp
 from app.servesitepath import servesitepath_bp
 from app.auth import auth_bp
@@ -9,7 +9,6 @@ BASE_DIR = Path(__file__).resolve().parent
 
 # Init database package and create database if non exists
 db = db()
-db.init_db()
 
 """
 Builds from Flask Blueprints
