@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# OwlNet local data
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+sites/
+
