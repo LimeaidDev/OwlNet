@@ -1,5 +1,7 @@
 # Contributing to PopBox
 
+> **Notice:** This CONTRIBUTING.md is AI slop and will eventually be rewritten
+
 Thanks for checking out **PopBox**! Here's how to get set up and contribute cleanly.
 
 ## Project Structure
