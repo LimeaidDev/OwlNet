@@ -53,7 +53,7 @@ class AccountAuthenticationError(AccountError):
         pass
 
 class users:
-    def __init__(self, db_name: str ="owlnet.db", schema_name: str ="schema.sql"):
+    def __init__(self, db_name: str ="popbox.db", schema_name: str ="schema.sql"):
         """This class is used to interact with the database for account creation.
          On initialization, it will create or fix and connect to the database.
 
