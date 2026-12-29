@@ -1,11 +1,13 @@
 import time
 import re
 import sqlite3
+import secrets
+import hashlib
 from pathlib import Path
 from werkzeug.security import generate_password_hash, check_password_hash
 
 USERAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$")
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+]$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 class AccountError(Exception):
     """Base error for account related exceptions"""
@@ -30,13 +32,23 @@ class EmailInvalidError(AccountError):
         super().__init__(message)
         pass
 
-class PasswordInvaidError(AccountError):
+class PasswordInvalidError(AccountError):
     def __init__(self, message: str = "Password is invalid. Please catch this error and have user retry or check if correct value is being passed"):
         super().__init__(message)
         pass
 
 class PasswordHashError(AccountError):
     def __init__(self, message: str = "Password Hashing Failed"):
+        super().__init__(message)
+        pass
+
+class AccountDeletionError(AccountError):
+    def __init__(self, message: str = "Account deletion failed"):
+        super().__init__(message)
+        pass
+
+class AccountAuthenticationError(AccountError):
+    def __init__(self, message: str = "Account authentication failed"):
         super().__init__(message)
         pass
 
@@ -78,7 +90,7 @@ class users:
 
         def validate_email(email: str | None = email) -> bool:
             if email is not None:
-                return EMAIL_RE.fullmatch(email) is not None
+                return EMAIL_RE.match(email) is not None
             return True
 
         if (
@@ -109,17 +121,83 @@ class users:
         # when user credentials dont meet requirements
         else:
             if not validate_username():
-                print(repr(username), USERAME_RE.pattern, USERAME_RE.fullmatch(username))
                 raise UsernameInvalidError
             if not validate_email():
                 raise EmailInvalidError
             if not validate_password():
-                raise PasswordInvaidError
+                raise PasswordInvalidError
 
         return self.cur.lastrowid
 
-    def delete_user(self, username: str, password: str):
-        # TODO: come back to finnish
-        return
+    def delete_user(self, username: str, password: str) -> None:
+        clean_username = username.strip().lower()
+        self.cur.execute(
+            "SELECT id, password_hash FROM users WHERE username = ?",
+            (clean_username,),
+        )
+        row = self.cur.fetchone()
+        if row is None or not check_password_hash(row[1], password):
+            raise AccountAuthenticationError("Invalid username or password")
 
+        user_id = row[0]
+        try:
+            self.cur.execute("DELETE FROM users WHERE id = ?", (user_id,))
+            self.conn.commit()
+        except sqlite3.Error as e:
+            raise AccountDeletionError(f"Could not delete user '{clean_username}'") from e
+
+    def authenticate_user(self, username: str, password: str) -> str:
+        self.cur.execute(
+            "SELECT password_hash, id FROM users WHERE username = ?",
+            (username.strip().lower(),),
+        )
+        row = self.cur.fetchone()
+        if row is None or not check_password_hash(row[0], password):
+            raise AccountAuthenticationError("Invalid username or password")
+
+        user_id = row[1]
+        token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+        now = time.time_ns()
+        expires_at = now + (30 * 24 * 60 * 60 * 1_000_000_000)
+
+        try:
+            self.cur.execute(
+                "INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+                (token_hash, user_id, now, expires_at),
+            )
+            self.conn.commit()
+            return token
+        except sqlite3.Error as e:
+            raise AccountAuthenticationError(f"Could not create session for '{username}'") from e
+
+    def verify_session(self, token: str) -> dict | None:
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+        now = time.time_ns()
+
+        self.cur.execute(
+            """
+            SELECT u.id, u.username, u.email, s.expires_at
+            FROM sessions s
+            JOIN users u ON u.id = s.user_id
+            WHERE s.token = ?
+            """,
+            (token_hash,),
+        )
+        row = self.cur.fetchone()
+        if row is None:
+            return None
+
+        user_id, username, email, expires_at = row
+        if now >= expires_at:
+            # Clean up expired session
+            self.cur.execute("DELETE FROM sessions WHERE token = ?", (token_hash,))
+            self.conn.commit()
+            return None
+
+        return {"id": user_id, "username": username, "email": email}
+
+    def disconnect(self):
+        self.cur.close()
+        self.conn.close()
 

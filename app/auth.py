@@ -5,10 +5,15 @@ from utils.users import users
 auth_bp = Blueprint('auth')
 
 users = users()
+
 # -- Authentication Pages --
 
 @auth_bp.route('/login')
 def login():
+    data = request.get_json(silent=True) or {}
+    username = data.get("username")
+    password = data.get("password")
+    users.authenticate_user(username="alice", password="")
     return render_template("login.html")
 
 @auth_bp.route('/signup')
