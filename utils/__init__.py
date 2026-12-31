@@ -8,3 +8,6 @@ Packages
 
 from utils import db
 """
+from .users import Users
+
+__all__ = ["Users"]

@@ -1,12 +1,16 @@
+
 import time
 import re
 import sqlite3
 import secrets
 import hashlib
+import uuid
 from pathlib import Path
 from werkzeug.security import generate_password_hash, check_password_hash
 
-USERAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$")
+BASE_DIR = Path(__file__).resolve().parent
+
+USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 class AccountError(Exception):
@@ -52,8 +56,16 @@ class AccountAuthenticationError(AccountError):
         super().__init__(message)
         pass
 
+<<<<<<< HEAD
+class Users:
+    def __init__(self,
+        db_name: str ="popbox.db",
+        schema_name: str ="schema.sql"
+        ):
+=======
 class users:
     def __init__(self, db_name: str ="popbox.db", schema_name: str ="schema.sql"):
+>>>>>>> origin/limedevbranch
         """This class is used to interact with the database for account creation.
          On initialization, it will create or fix and connect to the database.
 
@@ -67,7 +79,12 @@ class users:
         self.conn.executescript(self.schema_path.read_text(encoding="utf-8"))
         self.conn.commit()
 
-    def create_user(self, username: str, password: str, email: str | None = None):
+    def create_user(self,
+        username: str,
+        password: str,
+        u_id: str | None = str(uuid.uuid4()),
+        email: str | None = None
+    ):
         """
         This function will create a new user in the database.
         Automaticly handles password hashing, credential requirement validation, and creation timestamps.
@@ -75,14 +92,13 @@ class users:
         Adding user emails is highly recommended for future account recovery.
         :param username:
         :param password:
+        :param u_id:
         :param email:
         :return:
         """
-        # use time.time_ns() for 64 bit unix time
-        created_at = time.time_ns()
         def validate_username(username: str = username) -> bool:
             # regex to prevent hyphens from siting at front or back of username (usernames are used for subdomains)
-            return USERAME_RE.fullmatch(username) is not None
+            return USERNAME_RE.fullmatch(username) is not None
 
         def validate_password(password: str = password) -> bool:
             # Password must be between 8-128 characters long
@@ -106,8 +122,8 @@ class users:
                 # unix time is called when executing SQL to record when database record is made
                 try:
                     self.cur.execute(
-                        "INSERT INTO users (username, password_hash, email, created_at) VALUES (?, ?, ?, ?)",
-                        (username, password_hash, email, time.time_ns())
+                        "INSERT INTO users (id, username, password_hash, email, created_at) VALUES (?, ?, ?, ?, ?)",
+                        (u_id, username, password_hash, email, time.time_ns())
                     )
                     self.conn.commit()
                 except sqlite3.IntegrityError as e:
@@ -126,8 +142,9 @@ class users:
                 raise EmailInvalidError
             if not validate_password():
                 raise PasswordInvalidError
-
-        return self.cur.lastrowid
+        user_folder = BASE_DIR / "user_directory" / str(u_id)
+        user_folder.mkdir(parents=True, exist_ok=True)
+        return u_id
 
     def delete_user(self, username: str, password: str) -> None:
         clean_username = username.strip().lower()
@@ -146,7 +163,7 @@ class users:
         except sqlite3.Error as e:
             raise AccountDeletionError(f"Could not delete user '{clean_username}'") from e
 
-    def authenticate_user(self, username: str, password: str) -> str:
+    def authenticate_user(self, username: str, password: str) -> tuple[str, int, int]:
         self.cur.execute(
             "SELECT password_hash, id FROM users WHERE username = ?",
             (username.strip().lower(),),
@@ -167,7 +184,7 @@ class users:
                 (token_hash, user_id, now, expires_at),
             )
             self.conn.commit()
-            return token
+            return token, now, expires_at
         except sqlite3.Error as e:
             raise AccountAuthenticationError(f"Could not create session for '{username}'") from e
 
@@ -196,6 +213,16 @@ class users:
             return None
 
         return {"id": user_id, "username": username, "email": email}
+
+    def delete_session(self, token: str) -> bool:
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+        self.cur.execute(
+            "DELETE FROM sessions WHERE token = ?",
+            (token_hash,)
+        )
+        self.conn.commit()
+        return self.cur.rowcount > 0
 
     def disconnect(self):
         self.cur.close()
