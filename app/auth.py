@@ -1,19 +1,15 @@
 from flask import Flask, render_template, request, Blueprint
-from config import *
-from utils.users import users
+from config.environ import *
+from utils import Users
 
-auth_bp = Blueprint('auth')
+auth_bp = Blueprint('auth', __name__)
 
-users = users()
+users = Users()
 
 # -- Authentication Pages --
 
 @auth_bp.route('/login')
 def login():
-    data = request.get_json(silent=True) or {}
-    username = data.get("username")
-    password = data.get("password")
-    users.authenticate_user(username="alice", password="")
     return render_template("login.html")
 
 @auth_bp.route('/signup')
@@ -23,5 +19,23 @@ def signup():
 # -- Authentication API --
 @auth_bp.route('/api/login')
 def loginapi():
-    # TODO: At work, someone make this for me lol
-    return "bleh"
+    data = request.get_json(silent=True)
+    if data is None:
+        return {'error': 'No data provided'}, 400
+
+    username = data.get("username")
+    password = data.get("password")
+    token, created_at, expires_at = Users.authenticate_user(username=username, password=password)
+    return token
+
+@auth_bp.route('/api/signup')
+def signupapi():
+    data = request.get_json(silent=True)
+    if data is None:
+        return {'error': 'No data provided'}, 400
+
+    username = data.get("username")
+    password = data.get("password")
+
+    return None
+

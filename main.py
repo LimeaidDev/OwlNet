@@ -1,11 +1,19 @@
+import uuid
+
 from flask import Flask
 from pathlib import Path
-from utils.users import users
+from utils.users import Users
 from app.servesitepathlocal import servesitepathlocal_bp
 from app.servesitepath import servesitepath_bp
 from app.auth import auth_bp
 
 BASE_DIR = Path(__file__).resolve().parent
+
+env_file = BASE_DIR / ".env"
+
+if not env_file.exists():
+    print('No ".env" file found. Terminating server.')
+    quit()
 
 """
 Builds from Flask Blueprints

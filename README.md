@@ -1,5 +1,5 @@
-# PopBox
-🚧This Project is Unfinished. Significant work is need for a working server🚧
+<img src="https://github.com/LimeaidDev/PopBox/blob/limedevbranch/assets/logo.png" width="80"/>
+<h1>PopBox</h1>
 
 **PopBox** is a modern web app hosting platform that combines easy setup with full web-app interactivity. It gives creators free `*.popbox.site` subdomains and custom domain support while keeping user sites sandboxed and platform authentication cookies isolated to `popbox.site` / `dev.popbox.site`.
 
