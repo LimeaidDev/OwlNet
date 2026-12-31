@@ -7,7 +7,7 @@ Thanks for checking out **OwlNet** (*Old Web Level*)! Here's how to get set up a
 - `main.py` — Flask app factory (`create_app()`) and entry point
 - `app/routes/` — Blueprints for subdomain and local route handling
 - `config/environ.py` — Environment variable configuration (`BASE_DOMAIN`, `DEBUG_MODE`)
-- `schema.sql` — SQLite3 database schema (`users`, `sessions`, `sites`)
+- `schema.sql` — SQLite3 database schema (`Users`, `sessions`, `sites`)
 
 ## Local Setup
 
@@ -21,7 +21,7 @@ Thanks for checking out **OwlNet** (*Old Web Level*)! Here's how to get set up a
    ```bash
    pip install flask python-dotenv
    ```
-4. **Create a local `.env` file** (never commit `.env`, `.db` files, or user `sites/` folders):
+4. **Create a local `env` file** (never commit `env`, `.db` files, or user `sites/` folders):
    ```env
    BASE_DOMAIN=localhost
    DEBUG_MODE=local_test
@@ -37,7 +37,7 @@ Thanks for checking out **OwlNet** (*Old Web Level*)! Here's how to get set up a
 - Keep pull requests focused—one fix or feature per PR makes review much easier.
 - Write a clear title and brief summary explaining **what** changed and **why**.
 - Keep OwlNet's core principles in mind: **Web 1.0 simplicity**, **internal-only links**, and keeping user-uploaded files strictly outside `templates/` and `static/`.
-- Double-check that no `.env` files, database files, or debug prints are included in your diff.
+- Double-check that no `env` files, database files, or debug prints are included in your diff.
 
 ## Reporting Bugs & Suggesting Features
 
