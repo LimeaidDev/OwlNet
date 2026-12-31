@@ -56,16 +56,11 @@ class AccountAuthenticationError(AccountError):
         super().__init__(message)
         pass
 
-<<<<<<< HEAD
 class Users:
     def __init__(self,
         db_name: str ="popbox.db",
         schema_name: str ="schema.sql"
         ):
-=======
-class users:
-    def __init__(self, db_name: str ="popbox.db", schema_name: str ="schema.sql"):
->>>>>>> origin/limedevbranch
         """This class is used to interact with the database for account creation.
          On initialization, it will create or fix and connect to the database.
 
