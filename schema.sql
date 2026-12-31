@@ -1,7 +1,7 @@
-PRAGMA foreign_keys = ON
+PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS users (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    id            TEXT PRIMARY KEY NOT NULL,
     username      TEXT UNIQUE NOT NULL,
     email         TEXT UNIQUE,
     password_hash TEXT NOT NULL,

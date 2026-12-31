@@ -1,5 +1,5 @@
-# PopBox
-🚧This Project is Unfinished. Significant work is need for a working server🚧
+<img src="https://github.com/LimeaidDev/PopBox/blob/limedevbranch/assets/logo.png" width="80"/>
+<h1>PopBox</h1>
 
 > **Notice:** This README.md is AI slop and will eventually be rewritten
 

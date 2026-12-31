@@ -15,3 +15,4 @@ if DEBUG_MODE == "off".lower():
             # Pulls username from subdomain
             username = request.host.split('.')[0]
             return username
+

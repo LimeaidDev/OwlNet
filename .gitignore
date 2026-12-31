@@ -150,7 +150,7 @@ activemq-data/
 *.sage.py
 
 # Environments
-.env
+env
 .envrc
 .venv
 env/
@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PopBox runtime data
+# PopBox creates these directories and database files automatically.
+# Keep them out of the repo.
+
+user_directory/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
