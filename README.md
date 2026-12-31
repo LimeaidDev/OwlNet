@@ -1,6 +1,8 @@
 <img src="https://github.com/LimeaidDev/PopBox/blob/limedevbranch/assets/logo.png" width="80"/>
 <h1>PopBox</h1>
 
+> **Notice:** This README.md is AI slop and will eventually be rewritten
+
 **PopBox** is a modern web app hosting platform that combines easy setup with full web-app interactivity. It gives creators free `*.popbox.site` subdomains and custom domain support while keeping user sites sandboxed and platform authentication cookies isolated to `popbox.site` / `dev.popbox.site`.
 
 > **Status:** Work in Progress (WIP). Core routing, authentication, and database utilities are actively being built out.
