@@ -1,4 +1,3 @@
-
 import time
 import re
 import sqlite3
@@ -13,54 +12,85 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
+
 class AccountError(Exception):
     """Base error for account related exceptions"""
+
 
 class UsernameTakenError(AccountError):
     def __init__(self, message: str = "Username is already taken. Please catch this error and have user retry"):
         super().__init__(message)
         pass
 
+
 class EmailTakenError(AccountError):
     def __init__(self, message: str = "Email is already taken. Please catch this error and have user retry"):
         super().__init__(message)
         pass
 
+
 class UsernameInvalidError(AccountError):
-    def __init__(self, message: str = "Username is invalid. Please catch this error and have user retry or check if correct value is being passed"):
+    def __init__(self,
+                 message: str = "Username is invalid. Please catch this error and have user retry or check if correct value is being passed"):
         super().__init__(message)
         pass
+
 
 class EmailInvalidError(AccountError):
-    def __init__(self, message: str = "Email is invalid. Please catch this error and have user retry or check if correct value is being passed"):
+    def __init__(self,
+                 message: str = "Email is invalid. Please catch this error and have user retry or check if correct value is being passed"):
         super().__init__(message)
         pass
 
+
 class PasswordInvalidError(AccountError):
-    def __init__(self, message: str = "Password is invalid. Please catch this error and have user retry or check if correct value is being passed"):
+    def __init__(self,
+                 message: str = "Password is invalid. Please catch this error and have user retry or check if correct value is being passed"):
         super().__init__(message)
         pass
+
 
 class PasswordHashError(AccountError):
     def __init__(self, message: str = "Password Hashing Failed"):
         super().__init__(message)
         pass
 
+
 class AccountDeletionError(AccountError):
     def __init__(self, message: str = "Account deletion failed"):
         super().__init__(message)
         pass
+
 
 class AccountAuthenticationError(AccountError):
     def __init__(self, message: str = "Account authentication failed"):
         super().__init__(message)
         pass
 
+
+class InvalidCredentialsError(AccountError):
+    def __init__(self, message: str = "Invalid Username or Password"):
+        super().__init__(message)
+        pass
+
+
+class InvalidTokenError(AccountError):
+    def __init__(self, message: str = "Invalid Token"):
+        super().__init__(message)
+        pass
+
+
+class ExpiredSessionError(AccountError):
+    def __init__(self, message: str = "Expired Session. Please log back in."):
+        super().__init__(message)
+        pass
+
+
 class Users:
     def __init__(self,
-        db_name: str ="popbox.db",
-        schema_name: str ="schema.sql"
-        ):
+                 db_name: str = "popbox.db",
+                 schema_name: str = "schema.sql"
+                 ):
         """This class is used to interact with the database for account creation.
          On initialization, it will create or fix and connect to the database.
 
@@ -75,11 +105,11 @@ class Users:
         self.conn.commit()
 
     def create_user(self,
-        username: str,
-        password: str,
-        u_id: str | None = str(uuid.uuid4()),
-        email: str | None = None
-    ):
+                    username: str,
+                    password: str,
+                    u_id: str | None = str(uuid.uuid4()),
+                    email: str | None = None
+                    ):
         """
         This function will create a new user in the database.
         Automaticly handles password hashing, credential requirement validation, and creation timestamps.
@@ -89,8 +119,15 @@ class Users:
         :param password:
         :param u_id:
         :param email:
+        :raises AccountError: Raises when function runs into a general error.
+        :raises UsernameTakenError: Raises when inputted username is taken.
+        :raises EmailTakenError: Raises when inputted email is taken.
+        :raises UsernameInvalidError: Raises when inputted username does not meet requirements.
+        :raises PasswordInvalidError: Raises when inputted password does not meet requirements.
+        :raises EmailInvalidError: Raises when inputted email does not meet requirements.
         :return:
         """
+
         def validate_username(username: str = username) -> bool:
             # regex to prevent hyphens from siting at front or back of username (usernames are used for subdomains)
             return USERNAME_RE.fullmatch(username) is not None
@@ -105,9 +142,9 @@ class Users:
             return True
 
         if (
-            validate_password()
-            and validate_username()
-            and validate_email()
+                validate_password()
+                and validate_username()
+                and validate_email()
         ):
             # Continue when password, username and email (if any) meets requirements
             password_hash = generate_password_hash(password)
@@ -142,6 +179,14 @@ class Users:
         return u_id
 
     def delete_user(self, username: str, password: str) -> None:
+        """
+        This function automatically handles user deletions
+        :param username: Received username
+        :param password: Received password
+        :raises InvalidCredentialsError: Raises when given username or password is incorrect
+        :raises AccountDeletionError: Raises when function fails to delete user. This is a general error.
+        :return:
+        """
         clean_username = username.strip().lower()
         self.cur.execute(
             "SELECT id, password_hash FROM users WHERE username = ?",
@@ -149,7 +194,7 @@ class Users:
         )
         row = self.cur.fetchone()
         if row is None or not check_password_hash(row[1], password):
-            raise AccountAuthenticationError("Invalid username or password")
+            raise InvalidCredentialsError("Invalid username or password")
 
         user_id = row[0]
         try:
@@ -165,7 +210,7 @@ class Users:
         )
         row = self.cur.fetchone()
         if row is None or not check_password_hash(row[0], password):
-            raise AccountAuthenticationError("Invalid username or password")
+            raise InvalidCredentialsError("Invalid username or password")
 
         user_id = row[1]
         token = secrets.token_urlsafe(32)
@@ -198,14 +243,14 @@ class Users:
         )
         row = self.cur.fetchone()
         if row is None:
-            return None
+            raise InvalidTokenError("Invalid username or password")
 
         user_id, username, email, expires_at = row
         if now >= expires_at:
             # Clean up expired session
             self.cur.execute("DELETE FROM sessions WHERE token = ?", (token_hash,))
             self.conn.commit()
-            return None
+            raise ExpiredSessionError("Expired Session. Please log in again.")
 
         return {"id": user_id, "username": username, "email": email}
 
@@ -222,4 +267,3 @@ class Users:
     def disconnect(self):
         self.cur.close()
         self.conn.close()
-

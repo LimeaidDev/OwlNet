@@ -1,6 +1,5 @@
 import os
 from dotenv import load_dotenv
-from flask import Flask, render_template, request, Blueprint
 """
 Make a env file and add variables below
 DEBUG_MODE
