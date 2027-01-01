@@ -107,7 +107,7 @@ class Users:
     def create_user(self,
                     username: str,
                     password: str,
-                    u_id: str | None = str(uuid.uuid4()),
+                    u_id: str | None,
                     email: str | None = None
                     ):
         """
@@ -127,7 +127,8 @@ class Users:
         :raises EmailInvalidError: Raises when inputted email does not meet requirements.
         :return:
         """
-
+        if u_id is None:
+            u_id = str(uuid.uuid4())
         def validate_username(username: str = username) -> bool:
             # regex to prevent hyphens from siting at front or back of username (usernames are used for subdomains)
             return USERNAME_RE.fullmatch(username) is not None
@@ -243,7 +244,7 @@ class Users:
         )
         row = self.cur.fetchone()
         if row is None:
-            raise InvalidTokenError("Invalid username or password")
+            raise InvalidTokenError("Invalid token")
 
         user_id, username, email, expires_at = row
         if now >= expires_at:
